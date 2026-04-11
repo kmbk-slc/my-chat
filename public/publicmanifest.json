@@ -1,0 +1,21 @@
+{
+  "name": "チャット広場",
+  "short_name": "広場",
+  "description": "現在開発中",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4A90E2",
+  "icons": [
+    {
+      "src": "https://supabase.com/dashboard/img/supabase-logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://supabase.com/dashboard/img/supabase-logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
