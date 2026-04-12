@@ -100,7 +100,7 @@ export default function ChatApp() {
       return;
     }
     const { data, error } = await supabase.from('rooms').insert([{
-      name: `${targetName} とのDM`,
+      name: null, // 個別の名前を保存せず、動的に表示するように変更
       is_dm: true,
       participant_ids: [myId, targetId]
     }]).select();
@@ -108,6 +108,17 @@ export default function ChatApp() {
       setCurrentRoomId(data[0].id);
       setIsSidebarOpen(false);
     }
+  };
+
+  // ルーム名を表示する関数（DMなら相手の名前を、グループならルーム名を返す）
+  const getRoomDisplayName = (room: Room) => {
+    if (room.is_dm) {
+      // メッセージ履歴から相手の名前を探す（もっとも簡単な方法）
+      const otherMessage = messages.find(m => m.sender_id !== myId && room.participant_ids.includes(m.sender_id));
+      if (otherMessage) return `${otherMessage.sender_name} とのDM`;
+      return "DMルーム";
+    }
+    return room.name || '不明なルーム';
   };
 
   const handleSend = async (imgUrl?: string) => {
@@ -227,7 +238,7 @@ export default function ChatApp() {
           onClick={() => { setCurrentRoomId(null); setIsSidebarOpen(false); }}
           style={{ padding: '15px 20px', cursor: 'pointer', backgroundColor: currentRoomId === null ? '#34495e' : 'transparent' }}
         >
-          全体チャット
+          🌐 全体チャット
         </div>
         <div style={{ padding: '10px 20px', fontSize: '12px', color: '#95a5a6', marginTop: '10px' }}>DMルーム</div>
         <div style={{ flex: 1, overflowY: 'auto' }}>
@@ -237,7 +248,7 @@ export default function ChatApp() {
               onClick={() => { setCurrentRoomId(room.id); setIsSidebarOpen(false); }}
               style={{ padding: '15px 20px', cursor: 'pointer', backgroundColor: currentRoomId === room.id ? '#34495e' : 'transparent', fontSize: '14px' }}
             >
-               {room.name || 'DMルーム'}
+              👤 {getRoomDisplayName(room)}
             </div>
           ))}
         </div>
@@ -246,7 +257,9 @@ export default function ChatApp() {
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', backgroundColor: '#fff' }}>
         <div style={{ padding: '10px 15px', borderBottom: '1px solid #eee', display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#fff' }}>
           <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} style={{ background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer' }}>☰</button>
-          <span style={{ fontWeight: 'bold' }}>{currentRoomId ? rooms.find(r => r.id === currentRoomId)?.name : '全体チャット'}</span>
+          <span style={{ fontWeight: 'bold' }}>
+            {currentRoomId ? getRoomDisplayName(rooms.find(r => r.id === currentRoomId)!) : '全体チャット'}
+          </span>
           <button onClick={() => { setActiveTab('settings'); setShowSettings(true); }} style={{ background: 'none', border: 'none', color: '#4A90E2', cursor: 'pointer' }}>設定</button>
         </div>
 
@@ -276,7 +289,7 @@ export default function ChatApp() {
                         {emoji} {ids.length}
                       </div>
                     ))}
-                    <button onClick={() => { const e = prompt('絵文字'); if(e) handleReaction(m.id, m.reactions, e); }} style={{ border: 'none', background: 'none', cursor: 'pointer' }}>☺︎</button>
+                    <button onClick={() => { const e = prompt('絵文字？'); if(e) handleReaction(m.id, m.reactions, e); }} style={{ border: 'none', background: 'none', cursor: 'pointer' }}>☺︎</button>
                     <button onClick={() => setReplyTarget(m)} style={{ border: 'none', background: 'none', cursor: 'pointer', marginLeft: '5px' }}>↩</button>
                   </div>
                 </div>
